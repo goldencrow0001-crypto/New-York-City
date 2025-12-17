@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New York City - Complete Guide & Directory</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+        }
+        .hero-bg {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=1920') center/cover;
+        }
+        .landmark-card:hover {
+            transform: translateY(-10px);
+        }
+        .place-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .star-rating {
+            color: #fbbf24;
+        }
+        .price-tag {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        .category-tab.active {
+            background: #1f2937;
+            color: white;
+        }
+        .modal-overlay {
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+        }
+        .scroll-smooth {
+            scroll-behavior: smooth;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        #map, #mainMap {
+            z-index: 1;
+        }
+        .leaflet-popup-content {
+            margin: 10px;
+        }
+        .map-marker-hotel { background: #3b82f6; }
+        .map-marker-restaurant { background: #ef4444; }
+        .map-marker-shop { background: #8b5cf6; }
+        .map-marker-mall { background: #f59e0b; }
+        .map-marker-supermarket { background: #10b981; }
+        .map-marker-cafe { background: #6366f1; }
+        .map-marker-garden { background: #22c55e; }
+        .map-marker-attraction { background: #ec4899; }
+        .custom-marker {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .map-legend {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .map-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0;
+            font-size: 12px;
+        }
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="scroll-smooth bg-gray-50">
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-300 bg-black/90 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="text-white font-bold text-2xl">🗽 NYC Guide</div>
+                <div class="hidden lg:flex space-x-6">
+                    <a href="#home" class="text-white hover:text-yellow-400 transition">Home</a>
+                    <a href="#map-section" class="text-white hover:text-yellow-400 transition">Map</a>
+                    <a href="#directory" class="text-white hover:text-yellow-400 transition">Directory</a>
+                    <a href="#hotels" class="text-white hover:text-yellow-400 transition">Hotels</a>
+                    <a href="#restaurants" class="text-white hover:text-yellow-400 transition">Food</a>
+                    <a href="#shopping" class="text-white hover:text-yellow-400 transition">Shopping</a>
+                    <a href="#attractions" class="text-white hover:text-yellow-400 transition">Attractions</a>
+                </div>
+                <button id="menuBtn" class="lg:hidden text-white text-2xl">☰</button>
+            </div>
+        </div>
+        <div id="mobileMenu" class="hidden lg:hidden bg-black/95 px-4 pb-4">
+            <a href="#home" class="block py-2 text-white">Home</a>
+            <a href="#map-section" class="block py-2 text-white">Map</a>
+            <a href="#directory" class="block py-2 text-white">Directory</a>
+            <a href="#hotels" class="block py-2 text-white">Hotels</a>
+            <a href="#restaurants" class="block py-2 text-white">Food</a>
+            <a href="#shopping" class="block py-2 text-white">Shopping</a>
+            <a href="#attractions" class="block py-2 text-white">Attractions</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg min-h-screen flex items-center justify-center text-center">
+        <div class="px-4">
+            <h1 class="text-5xl md:text-7xl font-bold text-white mb-6">New York City</h1>
+            <p class="text-xl md:text-2xl text-gray-200 mb-4">The Complete NYC Directory</p>
+            <p class="text-lg text-gray-300 max-w-2xl mx-auto mb-8">Discover hotels, restaurants, shops, malls, parks, and all the best places NYC has to offer. With reviews, ratings, and detailed information.</p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#map-section" class="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-8 py-4 rounded-full transition transform hover:scale-105">🗺️ Explore Map</a>
+                <a href="#directory" class="bg-white/20 hover:bg-white/30 text-white font-semibold px-8 py-4 rounded-full transition backdrop-blur-sm">Browse Directory</a>
+            </div>
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12 max-w-4xl mx-auto">
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4">
+                    <p class="text-3xl font-bold text-yellow-400">500+</p>
+                    <p class="text-white text-sm">Places Listed</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4">
+                    <p class="text-3xl font-bold text-yellow-400">10K+</p>
+                    <p class="text-white text-sm">Reviews</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4">
+                    <p class="text-3xl font-bold text-yellow-400">50+</p>
+                    <p class="text-white text-sm">Categories</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4">
+                    <p class="text-3xl font-bold text-yellow-400">5</p>
+                    <p class="text-white text-sm">Boroughs</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Map Section -->
+    <section id="map-section" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-4 text-gray-800">🗺️ Interactive NYC Map</h2>
+            <p class="text-center text-gray-500 mb-8 max-w-3xl mx-auto">Explore all places on the map. Click on markers to see details.</p>
+            
+            <!-- Map Filter Buttons -->
+            <div class="flex flex-wrap justify-center gap-2 mb-6" id="mapFilters">
+                <button class="map-filter-btn active px-4 py-2 rounded-full bg-gray-800 text-white font-medium transition" data-filter="all">🌟 All Places</button>
+                <button class="map-filter-btn px-4 py-2 rounded-full bg-blue-100 text-blue-700 font-medium transition hover:bg-blue-200" data-filter="hotel">🏨 Hotels</button>
+                <button class="map-filter-btn px-4 py-2 rounded-full bg-red-100 text-red-700 font-medium transition hover:bg-red-200" data-filter="restaurant">🍽️ Restaurants</button>
+                <button class="map-filter-btn px-4 py-2 rounded-full bg-purple-100 text-purple-700 font-medium transition hover:bg-purple-200" data-filter="shop">🛍️ Shops</button>
+                <button class="map-filter-btn px-4 py-2 rounded-full bg-yellow-100 text-yellow-700 font-medium transition hover:bg-yellow-200" data-filter="mall">🏬 Malls</button>
+                <button class="map-filter-btn px-4 py-2 rounded-full bg-green-100 text-green-700 font-medium transition hover:bg-green-200" data-filter="supermarket">🛒 Markets</button>
+                <button class="map-filter-btn px-4 py-2 rounded-full bg-indigo-100 text-indigo-700 font-medium transition hover:bg-indigo-200" data-filter="cafe">☕ Cafes</button>
+                <button class="map-filter-btn px-4 py-2 rounded-full bg-emerald-100 text-emerald-700 font-medium transition hover:bg-emerald-200" data-filter="garden">🌳 Parks</button>
+                <button class="map-filter-btn px-4 py-2 rounded-full bg-pink-100 text-pink-700 font-medium transition hover:bg-pink-200" data-filter="attraction">📸 Attractions</button>
+            </div>
+
+            <!-- Main Map Container -->
+            <div class="relative rounded-2xl overflow-hidden shadow-2xl">
+                <div id="mainMap" class="w-full h-[500px] md:h-[600px]"></div>
+                
+                <!-- Map Legend -->
+                <div class="absolute bottom-4 left-4 map-legend z-10">
+                    <h4 class="font-bold text-sm mb-2">Legend</h4>
+                    <div class="map-legend-item"><span class="legend-dot bg-blue-500"></span> Hotels</div>
+                    <div class="map-legend-item"><span class="legend-dot bg-red-500"></span> Restaurants</div>
+                    <div class="map-legend-item"><span class="legend-dot bg-purple-500"></span> Shops</div>
+                    <div class="map-legend-item"><span class="legend-dot bg-yellow-500"></span> Malls</div>
+                    <div class="map-legend-item"><span class="legend-dot bg-green-500"></span> Markets</div>
+                    <div class="map-legend-item"><span class="legend-dot bg-emerald-500"></span> Parks</div>
+                    <div class="map-legend-item"><span class="legend-dot bg-pink-500"></span> Attractions</div>
+                </div>
+            </div>
+
+            <!-- Nearby Places (based on map view) -->
+            <div class="mt-8">
+                <h3 class="text-2xl font-bold mb-4">📍 Featured Locations</h3>
+                <div id="mapPlacesList" class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Places near map center will be shown here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Directory Section -->
+    <section id="directory" class="py-16 bg-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-4 text-gray-800">NYC Directory</h2>
+            <p class="text-center text-gray-500 mb-8 max-w-3xl mx-auto">Explore thousands of places across New York City with detailed reviews and ratings</p>
+            
+            <!-- Search Bar -->
+            <div class="max-w-3xl mx-auto mb-8">
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="Search for hotels, restaurants, shops, attractions..." class="w-full px-6 py-4 pr-12 rounded-full border-2 border-gray-200 focus:border-purple-500 focus:outline-none text-lg shadow-lg">
+                    <button class="absolute right-4 top-1/2 transform -translate-y-1/2 text-2xl">🔍</button>
+                </div>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="flex flex-wrap justify-center gap-2 mb-8" id="categoryTabs">
+                <button class="category-tab active px-6 py-3 rounded-full bg-gray-200 font-medium transition hover:bg-gray-800 hover:text-white" data-category="all">🌟 All</button>
+                <button class="category-tab px-6 py-3 rounded-full bg-gray-200 font-medium transition hover:bg-gray-800 hover:text-white" data-category="hotel">🏨 Hotels</button>
+                <button class="category-tab px-6 py-3 rounded-full bg-gray-200 font-medium transition hover:bg-gray-800 hover:text-white" data-category="restaurant">🍽️ Restaurants</button>
+                <button class="category-tab px-6 py-3 rounded-full bg-gray-200 font-medium transition hover:bg-gray-800 hover:text-white" data-category="shop">🛍️ Shops</button>
+                <button class="category-tab px-6 py-3 rounded-full bg-gray-200 font-medium transition hover:bg-gray-800 hover:text-white" data-category="mall">🏬 Malls</button>
+                <button class="category-tab px-6 py-3 rounded-full bg-gray-200 font-medium transition hover:bg-gray-800 hover:text-white" data-category="supermarket">🛒 Supermarkets</button>
+                <button class="category-tab px-6 py-3 rounded-full bg-gray-200 font-medium transition hover:bg-gray-800 hover:text-white" data-category="cafe">☕ Cyber Cafes</button>
+                <button class="category-tab px-6 py-3 rounded-full bg-gray-200 font-medium transition hover:bg-gray-800 hover:text-white" data-category="garden">🌳 Gardens</button>
+                <button class="category-tab px-6 py-3 rounded-full bg-gray-200 font-medium transition hover:bg-gray-800 hover:text-white" data-category="attraction">📸 Attractions</button>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="font-semibold text-gray-700">Filters:</span>
+                    
+                    <!-- Borough Filter -->
+                    <select id="boroughFilter" class="px-4 py-2 rounded-lg border border-gray-300 focus:border-purple-500 focus:outline-none">
+                        <option value="all">All Boroughs</option>
+                        <option value="manhattan">Manhattan</option>
+                        <option value="brooklyn">Brooklyn</option>
+                        <option value="queens">Queens</option>
+                        <option value="bronx">The Bronx</option>
+                        <option value="staten">Staten Island</option>
+                    </select>
+
+                    <!-- Price Filter -->
+                    <select id="priceFilter" class="px-4 py-2 rounded-lg border border-gray-300 focus:border-purple-500 focus:outline-none">
+                        <option value="all">All Prices</option>
+                        <option value="1">$ Budget</option>
+                        <option value="2">$$ Moderate</option>
+                        <option value="3">$$$ Expensive</option>
+                        <option value="4">$$$$ Luxury</option>
+                    </select>
+
+                    <!-- Rating Filter -->
+                    <select id="ratingFilter" class="px-4 py-2 rounded-lg border border-gray-300 focus:border-purple-500 focus:outline-none">
+                        <option value="all">All Ratings</option>
+                        <option value="4.5">4.5+ ⭐</option>
+                        <option value="4">4+ ⭐</option>
+                        <option value="3.5">3.5+ ⭐</option>
+                        <option value="3">3+ ⭐</option>
+                    </select>
+
+                    <!-- Sort -->
+                    <select id="sortFilter" class="px-4 py-2 rounded-lg border border-gray-300 focus:border-purple-500 focus:outline-none">
+                        <option value="rating">Sort by Rating</option>
+                        <option value="reviews">Most Reviews</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="name">Name A-Z</option>
+                    </select>
+
+                    <!-- Open Now Filter -->
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="openNowFilter" class="w-5 h-5 rounded text-purple-600">
+                        <span class="text-gray-700">Open Now</span>
+                    </label>
+
+                    <!-- Reset Filters -->
+                    <button id="resetFilters" class="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition">Reset</button>
+                </div>
+
+                <!-- Additional Filters Row -->
+                <div class="flex flex-wrap items-center gap-4 mt-4 pt-4 border-t border-gray-200">
+                    <span class="text-sm text-gray-600">Quick Filters:</span>
+                    <button class="quick-filter px-3 py-1 text-sm rounded-full bg-green-100 text-green-700 hover:bg-green-200 transition" data-filter="wifi">📶 Free WiFi</button>
+                    <button class="quick-filter px-3 py-1 text-sm rounded-full bg-blue-100 text-blue-700 hover:bg-blue-200 transition" data-filter="parking">🅿️ Parking</button>
+                    <button class="quick-filter px-3 py-1 text-sm rounded-full bg-purple-100 text-purple-700 hover:bg-purple-200 transition" data-filter="accessible">♿ Accessible</button>
+                    <button class="quick-filter px-3 py-1 text-sm rounded-full bg-yellow-100 text-yellow-700 hover:bg-yellow-200 transition" data-filter="petfriendly">🐕 Pet Friendly</button>
+                    <button class="quick-filter px-3 py-1 text-sm rounded-full bg-red-100 text-red-700 hover:bg-red-200 transition" data-filter="outdoor">🌿 Outdoor Seating</button>
+                    <button class="quick-filter px-3 py-1 text-sm rounded-full bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition" data-filter="delivery">🚚 Delivery</button>
+                </div>
+            </div>
+
+            <!-- Results Count -->
+            <div class="flex justify-between items-center mb-6">
+                <p class="text-gray-600"><span id="resultsCount">48</span> places found</p>
+                <div class="flex gap-2">
+                    <button id="gridView" class="p-2 bg-purple-600 text-white rounded-lg">▦</button>
+                    <button id="listView" class="p-2 bg-gray-300 text-gray-700 rounded-lg">☰</button>
+                </div>
+            </div>
+
+            <!-- Places Grid -->
+            <div id="placesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Places will be dynamically inserted here -->
+            </div>
+
+            <!-- Load More Button -->
+            <div class="text-center mt-10">
+                <button id="loadMore" class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-8 py-4 rounded-full font-semibold hover:shadow-lg transition transform hover:scale-105">
+                    Load More Places
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Hotels Section -->
+    <section id="hotels" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-4 text-gray-800">🏨 Top Hotels</h2>
+            <p class="text-center text-gray-500 mb-12">Luxury stays and budget-friendly options across NYC</p>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="hotelsGrid">
+                <!-- Hotels dynamically loaded -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Restaurants Section -->
+    <section id="restaurants" class="py-16 bg-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-4 text-gray-800">🍽️ Best Restaurants</h2>
+            <p class="text-center text-gray-500 mb-12">From street food to Michelin stars</p>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="restaurantsGrid">
+                <!-- Restaurants dynamically loaded -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Shopping Section -->
+    <section id="shopping" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-4 text-gray-800">🛍️ Shopping Destinations</h2>
+            <p class="text-center text-gray-500 mb-12">Malls, boutiques, and supermarkets</p>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6" id="shoppingGrid">
+                <!-- Shopping places dynamically loaded -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Attractions Section -->
+    <section id="attractions" class="py-16 bg-gradient-to-br from-indigo-900 via-purple-900 to-indigo-800 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-4">🌟 Popular Attractions</h2>
+            <p class="text-center text-purple-200 mb-12">Must-visit places in New York City</p>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="attractionsGrid">
+                <!-- Attractions dynamically loaded -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Gardens & Parks Section -->
+    <section id="gardens" class="py-16 bg-green-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-4 text-gray-800">🌳 Parks & Gardens</h2>
+            <p class="text-center text-gray-500 mb-12">Green spaces and urban oases</p>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="gardensGrid">
+                <!-- Gardens dynamically loaded -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Detail Modal -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0" onclick="closeModal()"></div>
+        <div class="relative z-10 max-w-4xl mx-auto mt-10 mb-10 max-h-[90vh] overflow-y-auto">
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+                <!-- Modal Header with Image -->
+                <div class="relative h-72">
+                    <img id="modalImage" src="" alt="" class="w-full h-full object-cover">
+                    <button onclick="closeModal()" class="absolute top-4 right-4 bg-white/90 hover:bg-white rounded-full w-10 h-10 flex items-center justify-center text-xl font-bold">×</button>
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6">
+                        <span id="modalCategory" class="bg-purple-600 text-white text-xs px-3 py-1 rounded-full"></span>
+                        <h3 id="modalTitle" class="text-3xl font-bold text-white mt-2"></h3>
+                    </div>
+                </div>
+                
+                <!-- Modal Body -->
+                <div class="p-6">
+                    <!-- Rating & Price -->
+                    <div class="flex flex-wrap items-center gap-4 mb-6">
+                        <div class="flex items-center gap-1">
+                            <span class="text-2xl font-bold text-gray-800" id="modalRating"></span>
+                            <span class="star-rating text-xl" id="modalStars"></span>
+                            <span class="text-gray-500" id="modalReviewCount"></span>
+                        </div>
+                        <span id="modalPrice" class="text-xl font-bold text-green-600"></span>
+                        <span id="modalOpenStatus" class="px-3 py-1 rounded-full text-sm font-medium"></span>
+                    </div>
+
+                    <!-- Address & Contact -->
+                    <div class="bg-gray-50 rounded-xl p-4 mb-6">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-gray-600 flex items-center gap-2">📍 <span id="modalAddress"></span></p>
+                                <p class="text-gray-600 flex items-center gap-2 mt-2">📞 <span id="modalPhone"></span></p>
+                            </div>
+                            <div>
+                                <p class="text-gray-600 flex items-center gap-2">🌐 <a id="modalWebsite" href="#" class="text-blue-600 hover:underline" target="_blank"></a></p>
+                                <p class="text-gray-600 flex items-center gap-2 mt-2">🕐 <span id="modalHours"></span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mini Map in Modal -->
+                    <div class="mb-6">
+                        <h4 class="font-bold text-lg mb-3">📍 Location Map</h4>
+                        <div id="modalMap" class="w-full h-64 rounded-xl overflow-hidden"></div>
+                        <a id="modalDirections" href="#" target="_blank" class="inline-flex items-center gap-2 mt-3 text-blue-600 hover:underline">
+                            🧭 Get Directions on Google Maps
+                        </a>
+                    </div>
+
+                    <!-- Description -->
+                    <p id="modalDescription" class="text-gray-700 mb-6"></p>
+
+                    <!-- Amenities -->
+                    <div class="mb-6">
+                        <h4 class="font-bold text-lg mb-3">Amenities & Features</h4>
+                        <div id="modalAmenities" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- Menu (for restaurants) -->
+                    <div id="menuSection" class="mb-6 hidden">
+                        <h4 class="font-bold text-lg mb-3">🍽️ Menu Highlights</h4>
+                        <div id="modalMenu" class="grid md:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- Room Types (for hotels) -->
+                    <div id="roomsSection" class="mb-6 hidden">
+                        <h4 class="font-bold text-lg mb-3">🛏️ Room Types</h4>
+                        <div id="modalRooms" class="grid md:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- Photo Gallery -->
+                    <div class="mb-6">
+                        <h4 class="font-bold text-lg mb-3">📷 Photos</h4>
+                        <div id="modalGallery" class="grid grid-cols-4 gap-2"></div>
+                    </div>
+
+                    <!-- Reviews Section -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="font-bold text-lg">💬 Reviews</h4>
+                            <button onclick="showReviewForm()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition">Write a Review</button>
+                        </div>
+                        
+                        <!-- Review Form (Hidden by default) -->
+                        <div id="reviewForm" class="hidden bg-gray-50 rounded-xl p-4 mb-4">
+                            <h5 class="font-semibold mb-3">Write Your Review</h5>
+                            <div class="mb-3">
+                                <label class="block text-sm text-gray-600 mb-1">Your Rating</label>
+                                <div class="flex gap-2" id="ratingStars">
+                                    <button class="text-2xl text-gray-300 hover:text-yellow-400" data-rating="1">★</button>
+                                    <button class="text-2xl text-gray-300 hover:text-yellow-400" data-rating="2">★</button>
+                                    <button class="text-2xl text-gray-300 hover:text-yellow-400" data-rating="3">★</button>
+                                    <button class="text-2xl text-gray-300 hover:text-yellow-400" data-rating="4">★</button>
+                                    <button class="text-2xl text-gray-300 hover:text-yellow-400" data-rating="5">★</button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="block text-sm text-gray-600 mb-1">Your Name</label>
+                                <input type="text" class="w-full px-4 py-2 rounded-lg border focus:border-purple-500 focus:outline-none" placeholder="Enter your name">
+                            </div>
+                            <div class="mb-3">
+                                <label class="block text-sm text-gray-600 mb-1">Your Review</label>
+                                <textarea class="w-full px-4 py-2 rounded-lg border focus:border-purple-500 focus:outline-none" rows="3" placeholder="Share your experience..."></textarea>
+                            </div>
+                            <button class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">Submit Review</button>
+                        </div>
+
+                        <div id="modalReviews" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap gap-3 pt-4 border-t">
+                        <button class="flex-1 bg-purple-600 text-white py-3 rounded-xl font-semibold hover:bg-purple-700 transition">Book Now</button>
+                        <button class="flex-1 bg-gray-200 text-gray-800 py-3 rounded-xl font-semibold hover:bg-gray-300 transition">💾 Save</button>
+                        <button class="flex-1 bg-gray-200 text-gray-800 py-3 rounded-xl font-semibold hover:bg-gray-300 transition">📤 Share</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-2xl font-bold mb-4">🗽 NYC Guide</h3>
+                    <p class="text-gray-400">Your complete guide to everything New York City. Hotels, restaurants, shops, and attractions all in one place.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Categories</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Hotels</a></li>
+                        <li><a href="#" class="hover:text-white transition">Restaurants</a></li>
+                        <li><a href="#" class="hover:text-white transition">Shopping</a></li>
+                        <li><a href="#" class="hover:text-white transition">Attractions</a></li>
+                        <li><a href="#" class="hover:text-white transition">Parks & Gardens</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Boroughs</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Manhattan</a></li>
+                        <li><a href="#" class="hover:text-white transition">Brooklyn</a></li>
+                        <li><a href="#" class="hover:text-white transition">Queens</a></li>
+                        <li><a href="#" class="hover:text-white transition">The Bronx</a></li>
+                        <li><a href="#" class="hover:text-white transition">Staten Island</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Contact</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>📧 info@nycguide.com</li>
+                        <li>📞 +1 (212) 555-0123</li>
+                        <li class="flex gap-3 mt-4">
+                            <a href="#" class="text-2xl hover:text-purple-400">📘</a>
+                            <a href="#" class="text-2xl hover:text-purple-400">📷</a>
+                            <a href="#" class="text-2xl hover:text-purple-400">🐦</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-500">
+                <p>© 2024 NYC Complete Guide. Made with ❤️ for the City That Never Sleeps</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Comprehensive NYC Places Database with REAL coordinates
+        const placesData = [
+            // HOTELS
+            {
+                id: 1,
+                name: "The Plaza Hotel",
+                category: "hotel",
+                type: "Luxury Hotel",
+                image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600",
+                gallery: [
+                    "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300",
+                    "https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=300",
+                    "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=300",
+                    "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=300"
+                ],
+                rating: 4.8,
+                reviewCount: 3247,
+                priceLevel: 4,
+                priceRange: "$500-$2000/night",
+                borough: "manhattan",
+                address: "768 5th Avenue, New York, NY 10019",
+                phone: "(212) 759-3000",
+                website: "theplazany.com",
+                hours: "24/7 Reception",
+                isOpen: true,
+                lat: 40.7645,
+                lng: -73.9744,
+                description: "An iconic luxury hotel at the corner of Central Park. The Plaza has been a New York landmark since 1907, offering unparalleled elegance and world-class service. Featured in countless films including Home Alone 2.",
+                amenities: ["wifi", "parking", "accessible", "petfriendly", "spa", "gym", "restaurant", "bar", "concierge", "room-service"],
+                rooms: [
+                    { name: "Classic Room", price: "$545/night", size: "300 sq ft" },
+                    { name: "Deluxe Suite", price: "$895/night", size: "500 sq ft" },
+                    { name: "Terrace Suite", price: "$1,495/night", size: "750 sq ft" },
+                    { name: "Royal Plaza Suite", price: "$2,500/night", size: "1,200 sq ft" }
+                ],
+                reviews: [
+                    { name: "Jennifer M.", rating: 5, date: "2 weeks ago", comment: "Absolutely stunning hotel! The service was impeccable and the rooms are gorgeous. Worth every penny for a special occasion.", avatar: "👩" },
+                    { name: "Michael R.", rating: 5, date: "1 month ago", comment: "A NYC institution. We stayed for our anniversary and it was magical. The Palm Court tea is a must!", avatar: "👨" },
+                    { name: "Sarah K.", rating: 4, date: "2 months ago", comment: "Beautiful property but quite expensive. Location is perfect for Central Park and 5th Avenue shopping.", avatar: "👩‍🦰" }
+                ]
+            },
+            {
+                id: 2,
+                name: "The Standard High Line",
+                category: "hotel",
+                type: "Boutique Hotel",
+                image: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=600",
+                gallery: [
+                    "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=300",
+                    "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300"
+                ],
+                rating: 4.5,
+                reviewCount: 2156,
+                priceLevel: 3,
+                priceRange: "$300-$800/night",
+                borough: "manhattan",
+                address: "848 Washington Street, New York, NY 10014",
+                phone: "(212) 645-4646",
+                website: "standardhotels.com",
+                hours: "24/7 Reception",
+                isOpen: true,
+                lat: 40.7408,
+                lng: -74.0080,
+                description: "Straddling the High Line in the Meatpacking District, this trendy hotel features floor-to-ceiling windows with stunning Hudson River views. Known for its rooftop bar and hip atmosphere.",
+                amenities: ["wifi", "parking", "accessible", "gym", "restaurant", "bar", "rooftop"],
+                rooms: [
+                    { name: "Standard Room", price: "$325/night", size: "275 sq ft" },
+                    { name: "Hudson Room", price: "$425/night", size: "350 sq ft" },
+                    { name: "Corner Suite", price: "$650/night", size: "500 sq ft" }
+                ],
+                reviews: [
+                    { name: "Alex T.", rating: 5, date: "1 week ago", comment: "The views are insane! Rooftop bar is one of the best in NYC. Very hip crowd.", avatar: "🧔" },
+                    { name: "Emma L.", rating: 4, date: "3 weeks ago", comment: "Great location for exploring Chelsea and Meatpacking. Rooms are modern but a bit small.", avatar: "👱‍♀️" }
+                ]
+            },
+            {
+                id: 3,
+                name: "Pod Times Square",
+                category: "hotel",
+                type: "Budget Hotel",
+                image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=600",
+                gallery: [
+                    "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=300"
+                ],
+                rating: 4.1,
+                reviewCount: 4521,
+                priceLevel: 1,
+                priceRange: "$100-$250/night",
+                borough: "manhattan",
+                address: "400 W 42nd Street, New York, NY 10036",
+                phone: "(212) 865-5700",
+                website: "thepodhotel.com",
+                hours: "24/7 Reception",
+                isOpen: true,
+                lat: 40.7580,
+                lng: -73.9941,
+                description: "Modern micro-hotel with compact but cleverly designed rooms. Perfect for budget-conscious travelers who want to be in the heart of Times Square without breaking the bank.",
+                amenities: ["wifi", "accessible", "rooftop"],
+                rooms: [
+                    { name: "Pod", price: "$119/night", size: "100 sq ft" },
+                    { name: "Full Pod", price: "$159/night", size: "120 sq ft" },
+                    { name: "Queen Pod", price: "$189/night", size: "140 sq ft" }
+                ],
+                reviews: [
+                    { name: "David B.", rating: 4, date: "5 days ago", comment: "Tiny rooms but clean and modern. Great value for Times Square location. Rooftop is cool!", avatar: "👨‍🦱" },
+                    { name: "Lisa P.", rating: 4, date: "2 weeks ago", comment: "Perfect for sleeping and showering. Don't expect space but it's exactly what you need for NYC.", avatar: "👩‍🦳" }
+                ]
+            },
+            {
+                id: 4,
+                name: "The William Vale",
+                category: "hotel",
+                type: "Luxury Hotel",
+                image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=600",
+                gallery: [
+                    "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300"
+                ],
+                rating: 4.6,
+                reviewCount: 1823,
+                priceLevel: 3,
+                priceRange: "$350-$900/night",
+                borough: "brooklyn",
+                address: "111 N 12th Street, Brooklyn, NY 11249",
+                phone: "(718) 631-8400",
+                website: "thewilliamvale.com",
+                hours: "24/7 Reception",
+                isOpen: true,
+                lat: 40.7223,
+                lng: -73.9576,
+                description: "Brooklyn's tallest hotel with sweeping views of the Manhattan skyline. Modern design, incredible rooftop pool, and prime Williamsburg location for exploring Brooklyn's hippest neighborhood.",
+                amenities: ["wifi", "parking", "accessible", "gym", "restaurant", "bar", "pool", "rooftop"],
+                rooms: [
+                    { name: "Vale Room", price: "$375/night", size: "400 sq ft" },
+                    { name: "Skyline Suite", price: "$595/night", size: "600 sq ft" },
+                    { name: "Penthouse", price: "$1,200/night", size: "1,000 sq ft" }
+                ],
+                reviews: [
+                    { name: "Chris W.", rating: 5, date: "1 week ago", comment: "Best hotel in Brooklyn! The rooftop pool has insane Manhattan views. Loved Williamsburg vibes.", avatar: "🧑" },
+                    { name: "Rachel G.", rating: 4, date: "1 month ago", comment: "Stylish and modern. Great restaurants nearby. Bit far from Manhattan attractions but worth it.", avatar: "👩‍🦰" }
+                ]
+            },
+            {
+                id: 5,
+                name: "Wythe Hotel",
+                category: "hotel",
+                type: "Boutique Hotel",
+                image: "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=600",
+                gallery: [],
+                rating: 4.4,
+                reviewCount: 1456,
+                priceLevel: 2,
+                priceRange: "$250-$500/night",
+                borough: "brooklyn",
+                address: "80 Wythe Avenue, Brooklyn, NY 11249",
+                phone: "(718) 460-8000",
+                website: "wythehotel.com",
+                hours: "24/7 Reception",
+                isOpen: true,
+                lat: 40.7219,
+                lng: -73.9574,
+                description: "A 1901 factory transformed into a 70-room boutique hotel. Industrial chic meets Brooklyn cool with exposed brick, custom furniture, and an incredible rooftop bar overlooking Manhattan.",
+                amenities: ["wifi", "accessible", "restaurant", "bar", "rooftop"],
+                rooms: [
+                    { name: "Cozy", price: "$275/night", size: "225 sq ft" },
+                    { name: "Standard", price: "$350/night", size: "300 sq ft" },
+                    { name: "Loft Suite", price: "$550/night", size: "500 sq ft" }
+                ],
+                reviews: [
+                    { name: "Nina S.", rating: 5, date: "2 weeks ago", comment: "The coolest hotel in Brooklyn! Industrial vibes, great restaurant, and that rooftop!", avatar: "👩" }
+                ]
+            },
+
+            // RESTAURANTS
+            {
+                id: 10,
+                name: "Katz's Delicatessen",
+                category: "restaurant",
+                type: "Deli",
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600",
+                gallery: [
+                    "https://images.unsplash.com/photo-1553909489-cd47e0907980?w=300",
+                    "https://images.unsplash.com/photo-1539252554453-80ab65ce3586?w=300",
+                    "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=300"
+                ],
+                rating: 4.7,
+                reviewCount: 15823,
+                priceLevel: 2,
+                priceRange: "$15-$35",
+                borough: "manhattan",
+                address: "205 E Houston Street, New York, NY 10002",
+                phone: "(212) 254-2246",
+                website: "katzsdelicatessen.com",
+                hours: "Mon-Wed 8am-10:45pm, Thu 8am-2:45am, Fri-Sun 24hrs",
+                isOpen: true,
+                lat: 40.7223,
+                lng: -73.9874,
+                description: "Iconic NYC deli since 1888. Famous for hand-carved pastrami sandwiches and featured in 'When Harry Met Sally'. A must-visit NYC culinary institution.",
+                amenities: ["accessible", "delivery", "takeout", "cash-only-tips"],
+                menu: [
+                    { name: "Pastrami Sandwich", price: "$24.95", desc: "Hand-carved, legendary" },
+                    { name: "Corned Beef Sandwich", price: "$24.95", desc: "Classic NY style" },
+                    { name: "Reuben", price: "$26.95", desc: "With Swiss & sauerkraut" },
+                    { name: "Matzo Ball Soup", price: "$8.95", desc: "Homemade, comforting" },
+                    { name: "Knish", price: "$6.50", desc: "Potato or meat" },
+                    { name: "Hot Dog", price: "$5.95", desc: "All-beef frank" }
+                ],
+                reviews: [
+                    { name: "Tony B.", rating: 5, date: "3 days ago", comment: "The pastrami is life-changing! Yes it's touristy but for good reason. Don't lose your ticket!", avatar: "👨" },
+                    { name: "Maria C.", rating: 5, date: "1 week ago", comment: "Been coming here for 30 years. Still the best pastrami in the world. Period.", avatar: "👵" },
+                    { name: "James L.", rating: 4, date: "2 weeks ago", comment: "Expensive but worth it once. The portion sizes are huge - split a sandwich!", avatar: "🧔" }
+                ]
+            },
+            {
+                id: 11,
+                name: "Joe's Pizza",
+                category: "restaurant",
+                type: "Pizzeria",
+                image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600",
+                gallery: [
+                    "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300"
+                ],
+                rating: 4.6,
+                reviewCount: 8934,
+                priceLevel: 1,
+                priceRange: "$3-$15",
+                borough: "manhattan",
+                address: "7 Carmine Street, New York, NY 10014",
+                phone: "(212) 366-1182",
+                website: "joespizzanyc.com",
+                hours: "10am-5am daily",
+                isOpen: true,
+                lat: 40.7304,
+                lng: -74.0022,
+                description: "The quintessential New York slice since 1975. Thin crust, perfectly foldable, and always fresh. A Greenwich Village institution beloved by locals and celebrities alike.",
+                amenities: ["takeout", "cash-only"],
+                menu: [
+                    { name: "Cheese Slice", price: "$3.50", desc: "Classic NY slice" },
+                    { name: "Pepperoni Slice", price: "$4.50", desc: "Loaded with pepperoni" },
+                    { name: "Fresh Mozzarella Slice", price: "$5.00", desc: "Fresh mozz & basil" },
+                    { name: "Whole Cheese Pie", price: "$24.00", desc: "18-inch pizza" }
+                ],
+                reviews: [
+                    { name: "Pete D.", rating: 5, date: "1 day ago", comment: "Best pizza in NYC, don't @ me. Crispy, greasy, perfect fold. This is what pizza should be.", avatar: "🧑" },
+                    { name: "Amy W.", rating: 5, date: "1 week ago", comment: "Grabbed a slice at 2am after the bars. Life changing. The cheese pull is unreal.", avatar: "👩" }
+                ]
+            },
+            {
+                id: 12,
+                name: "Le Bernardin",
+                category: "restaurant",
+                type: "Fine Dining Seafood",
+                image: "https://images.unsplash.com/photo-1559339352-11d035aa65de?w=600",
+                gallery: [
+                    "https://images.unsplash.com/photo-1544025162-d76694265947?w=300"
+                ],
+                rating: 4.9,
+                reviewCount: 2341,
+                priceLevel: 4,
+                priceRange: "$175-$400 tasting menu",
+                borough: "manhattan",
+                address: "155 W 51st Street, New York, NY 10019",
+                phone: "(212) 554-1515",
+                website: "le-bernardin.com",
+                hours: "Mon-Thu 5pm-10:30pm, Fri-Sat 5pm-11pm",
+                isOpen: true,
+                lat: 40.7615,
+                lng: -73.9814,
+                description: "Three Michelin star French seafood restaurant by Chef Eric Ripert. Consistently rated one of the best restaurants in the world. Impeccable service and extraordinary cuisine.",
+                amenities: ["accessible", "reservations-required", "dress-code", "valet"],
+                menu: [
+                    { name: "Prix Fixe Lunch", price: "$97", desc: "3 courses" },
+                    { name: "Le Bernardin Tasting", price: "$225", desc: "7 courses" },
+                    { name: "Chef's Tasting", price: "$295", desc: "8 courses" },
+                    { name: "Wine Pairing", price: "$195", desc: "Sommelier selection" }
+                ],
+                reviews: [
+                    { name: "Richard P.", rating: 5, date: "2 weeks ago", comment: "Best meal of my life. The tuna tartare is poetry. Worth every penny for a special occasion.", avatar: "👨‍💼" },
+                    { name: "Caroline M.", rating: 5, date: "1 month ago", comment: "Impeccable from start to finish. The service is as amazing as the food. Book months ahead!", avatar: "👩‍💼" }
+                ]
+            },
+            {
+                id: 13,
+                name: "Shake Shack - Madison Square Park",
+                category: "restaurant",
+                type: "Burger Joint",
+                image: "https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=600",
+                gallery: [],
+                rating: 4.4,
+                reviewCount: 12567,
+                priceLevel: 2,
+                priceRange: "$10-$25",
+                borough: "manhattan",
+                address: "Madison Ave & E 23rd St, New York, NY 10010",
+                phone: "(212) 889-6600",
+                website: "shakeshack.com",
+                hours: "11am-10pm daily",
+                isOpen: true,
+                lat: 40.7415,
+                lng: -73.9881,
+                description: "The original Shake Shack location that started it all in 2004. What began as a hot dog cart in Madison Square Park is now a global phenomenon. Try the ShackBurger!",
+                amenities: ["outdoor", "accessible", "delivery"],
+                menu: [
+                    { name: "ShackBurger", price: "$7.49", desc: "Angus beef, lettuce, tomato, ShackSauce" },
+                    { name: "SmokeShack", price: "$9.79", desc: "Bacon, cherry peppers" },
+                    { name: "Shack Stack", price: "$12.99", desc: "Burger + fried portobello" },
+                    { name: "Crinkle Cut Fries", price: "$4.29", desc: "Crispy & delicious" },
+                    { name: "Shakes", price: "$6.29", desc: "Hand-spun, custard-based" }
+                ],
+                reviews: [
+                    { name: "Mike T.", rating: 4, date: "3 days ago", comment: "The OG location! Line can be long but worth it. Grab a burger and chill in the park.", avatar: "🧔" },
+                    { name: "Jessica H.", rating: 5, date: "1 week ago", comment: "The concrete (frozen custard) is incredible! Love sitting in the park with my ShackBurger.", avatar: "👩" }
+                ]
+            },
+            {
+                id: 14,
+                name: "Peter Luger Steak House",
+                category: "restaurant",
+                type: "Steakhouse",
+                image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=600",
+                gallery: [],
+                rating: 4.5,
+                reviewCount: 6789,
+                priceLevel: 4,
+                priceRange: "$80-$200",
+                borough: "brooklyn",
+                address: "178 Broadway, Brooklyn, NY 11211",
+                phone: "(718) 387-7400",
+                website: "peterluger.com",
+                hours: "Mon-Thu 11:45am-9:45pm, Fri-Sat 11:45am-10:45pm, Sun 12:45pm-9:45pm",
+                isOpen: true,
+                lat: 40.7099,
+                lng: -73.9624,
+                description: "Legendary Brooklyn steakhouse since 1887. No-frills, USDA Prime beef, cash-only establishment. The porterhouse for two is what dreams are made of.",
+                amenities: ["accessible", "reservations-recommended", "cash-only"],
+                menu: [
+                    { name: "Steak for Two", price: "$119.90", desc: "USDA Prime Porterhouse" },
+                    { name: "Steak for Three", price: "$179.85", desc: "Extra-thick cut" },
+                    { name: "Rib Steak", price: "$59.95", desc: "Single portion" },
+                    { name: "Thick Cut Bacon", price: "$16.95", desc: "Legendary appetizer" },
+                    { name: "German Potatoes", price: "$10.95", desc: "Classic side" }
+                ],
+                reviews: [
+                    { name: "Robert K.", rating: 5, date: "1 week ago", comment: "The best steak in NYC, hands down. Cash only, grumpy waiters, perfect steak. Classic NY.", avatar: "👴" },
+                    { name: "Kevin L.", rating: 4, date: "3 weeks ago", comment: "Expensive but the quality is unmatched. The steak sauce is legendary - buy a bottle to take home.", avatar: "👨" }
+                ]
+            },
+            {
+                id: 15,
+                name: "Xi'an Famous Foods",
+                category: "restaurant",
+                type: "Chinese Noodles",
+                image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600",
+                gallery: [],
+                rating: 4.5,
+                reviewCount: 4523,
+                priceLevel: 1,
+                priceRange: "$8-$15",
+                borough: "manhattan",
+                address: "81 St Marks Pl, New York, NY 10003",
+                phone: "(212) 786-2068",
+                website: "xianfoods.com",
+                hours: "11am-9pm daily",
+                isOpen: true,
+                lat: 40.7280,
+                lng: -73.9876,
+                description: "Hand-pulled noodles and spicy cumin lamb from China's Shaanxi province. Started as a stall in Flushing, now multiple locations. The Spicy Cumin Lamb Noodles are addictive!",
+                amenities: ["takeout", "delivery", "accessible"],
+                menu: [
+                    { name: "Spicy Cumin Lamb Noodles", price: "$11.75", desc: "Signature dish, hand-pulled" },
+                    { name: "Liang Pi Cold Skin Noodles", price: "$8.25", desc: "Chili oil, refreshing" },
+                    { name: "Lamb Burger", price: "$5.50", desc: "Cumin spiced, in bread" },
+                    { name: "Spicy & Sour Dumplings", price: "$9.75", desc: "8 pieces" }
+                ],
+                reviews: [
+                    { name: "Daniel C.", rating: 5, date: "5 days ago", comment: "The cumin lamb noodles are unbelievably good! Spicy, chewy, and so flavorful. Cheap too!", avatar: "🧑" },
+                    { name: "Lily Z.", rating: 5, date: "2 weeks ago", comment: "Reminds me of home. Best Xi'an food outside of Xi'an. Get the liang pi!", avatar: "👩" }
+                ]
+            },
+
+            // SHOPPING - MALLS
+            {
+                id: 20,
+                name: "The Shops at Columbus Circle",
+                category: "mall",
+                type: "Luxury Mall",
+                image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600",
+                gallery: [],
+                rating: 4.5,
+                reviewCount: 3421,
+                priceLevel: 3,
+                priceRange: "$$$-$$$$",
+                borough: "manhattan",
+                address: "10 Columbus Circle, New York, NY 10019",
+                phone: "(212) 823-6300",
+                website: "theshopsatcolumbuscircle.com",
+                hours: "10am-9pm daily",
+                isOpen: true,
+                lat: 40.7685,
+                lng: -73.9832,
+                description: "Upscale shopping center at Time Warner Center featuring luxury brands, fine dining, and stunning views of Central Park. Home to Whole Foods, Hugo Boss, Williams Sonoma, and more.",
+                amenities: ["wifi", "parking", "accessible", "restaurants", "concierge"],
+                reviews: [
+                    { name: "Amanda P.", rating: 5, date: "1 week ago", comment: "Beautiful mall with great stores. The Whole Foods has an amazing prepared foods section with park views!", avatar: "👩" },
+                    { name: "George M.", rating: 4, date: "3 weeks ago", comment: "High-end shopping. Great for window shopping even if you can't afford much. Nice restaurants.", avatar: "👨" }
+                ]
+            },
+            {
+                id: 21,
+                name: "Brookfield Place",
+                category: "mall",
+                type: "Luxury Mall",
+                image: "https://images.unsplash.com/photo-1567449303078-57ad995bd329?w=600",
+                gallery: [],
+                rating: 4.4,
+                reviewCount: 2876,
+                priceLevel: 3,
+                priceRange: "$$$-$$$$",
+                borough: "manhattan",
+                address: "230 Vesey Street, New York, NY 10281",
+                phone: "(212) 978-1698",
+                website: "brookfieldplaceny.com",
+                hours: "10am-8pm Mon-Sat, 11am-7pm Sun",
+                isOpen: true,
+                lat: 40.7128,
+                lng: -74.0156,
+                description: "Stunning waterfront shopping complex on the Hudson River. Features luxury retailers, Le District French marketplace, and beautiful indoor palm garden. Views of the Statue of Liberty!",
+                amenities: ["wifi", "accessible", "restaurants", "waterfront"],
+                reviews: [
+                    { name: "Nicole B.", rating: 5, date: "2 weeks ago", comment: "The most beautiful mall in NYC! Le District is like being transported to Paris. Hudson River views are stunning.", avatar: "👩‍🦰" }
+                ]
+            },
+            {
+                id: 22,
+                name: "Queens Center Mall",
+                category: "mall",
+                type: "Shopping Mall",
+                image: "https://images.unsplash.com/photo-1519567241046-7f570f9e9222?w=600",
+                gallery: [],
+                rating: 4.2,
+                reviewCount: 5643,
+                priceLevel: 2,
+                priceRange: "$$-$$$",
+                borough: "queens",
+                address: "90-15 Queens Blvd, Elmhurst, NY 11373",
+                phone: "(718) 592-3900",
+                website: "shopqueenscenter.com",
+                hours: "10am-9:30pm Mon-Sat, 11am-8pm Sun",
+                isOpen: true,
+                lat: 40.7347,
+                lng: -73.8696,
+                description: "Largest mall in Queens with over 150 stores. Features Macy's, JCPenney, and popular chains. Great for families with a food court and entertainment options.",
+                amenities: ["wifi", "parking", "accessible", "food-court"],
+                reviews: [
+                    { name: "Rosa M.", rating: 4, date: "1 week ago", comment: "Good variety of stores at reasonable prices. Gets crowded on weekends but parking garage is convenient.", avatar: "👩" }
+                ]
+            },
+            {
+                id: 23,
+                name: "The Oculus - Westfield World Trade Center",
+                category: "mall",
+                type: "Transit Hub & Mall",
+                image: "https://images.unsplash.com/photo-1534430480872-3498386e7856?w=600",
+                gallery: [],
+                rating: 4.6,
+                reviewCount: 4123,
+                priceLevel: 3,
+                priceRange: "$$$",
+                borough: "manhattan",
+                address: "185 Greenwich Street, New York, NY 10007",
+                phone: "(212) 284-9982",
+                website: "westfield.com/westfieldworldtradecenter",
+                hours: "10am-9pm Mon-Sat, 11am-7pm Sun",
+                isOpen: true,
+                lat: 40.7112,
+                lng: -74.0116,
+                description: "Stunning architectural marvel designed by Santiago Calatrava. A transportation hub and shopping center beneath the WTC site. The white ribbed structure is breathtaking.",
+                amenities: ["wifi", "accessible", "restaurants", "transit-hub"],
+                reviews: [
+                    { name: "Photography Joe", rating: 5, date: "3 days ago", comment: "The architecture alone is worth a visit! Shop at Apple, Eataly, and more. The light on clear days is magical.", avatar: "📷" }
+                ]
+            },
+
+            // SHOPS
+            {
+                id: 30,
+                name: "Macy's Herald Square",
+                category: "shop",
+                type: "Department Store",
+                image: "https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?w=600",
+                gallery: [],
+                rating: 4.3,
+                reviewCount: 12456,
+                priceLevel: 2,
+                priceRange: "$$-$$$",
+                borough: "manhattan",
+                address: "151 W 34th Street, New York, NY 10001",
+                phone: "(212) 695-4400",
+                website: "macys.com",
+                hours: "10am-10pm Mon-Sat, 11am-9pm Sun",
+                isOpen: true,
+                lat: 40.7508,
+                lng: -73.9890,
+                description: "The world's largest department store! This flagship location spans an entire city block with 11 floors of fashion, home goods, and more. Famous for Thanksgiving Day Parade and holiday windows.",
+                amenities: ["wifi", "accessible", "restaurants", "personal-shopping"],
+                reviews: [
+                    { name: "Tourist Tom", rating: 4, date: "1 week ago", comment: "Absolutely massive store! Easy to get lost. The wooden escalators are a cool historic touch.", avatar: "🧳" }
+                ]
+            },
+            {
+                id: 31,
+                name: "Strand Book Store",
+                category: "shop",
+                type: "Bookstore",
+                image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=600",
+                gallery: [],
+                rating: 4.7,
+                reviewCount: 6789,
+                priceLevel: 2,
+                priceRange: "$-$$",
+                borough: "manhattan",
+                address: "828 Broadway, New York, NY 10003",
+                phone: "(212) 473-1452",
+                website: "strandbooks.com",
+                hours: "10am-10pm daily",
+                isOpen: true,
+                lat: 40.7333,
+                lng: -73.9910,
+                description: "Legendary independent bookstore with '18 miles of books.' New, used, and rare books across three floors. A NYC institution since 1927. Book lovers paradise!",
+                amenities: ["accessible", "events"],
+                reviews: [
+                    { name: "Bookworm Betty", rating: 5, date: "2 days ago", comment: "Heaven for book lovers! I could spend all day here. The rare books room upstairs is amazing.", avatar: "📚" }
+                ]
+            },
+            {
+                id: 32,
+                name: "Bloomingdale's",
+                category: "shop",
+                type: "Department Store",
+                image: "https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=600",
+                gallery: [],
+                rating: 4.4,
+                reviewCount: 8934,
+                priceLevel: 3,
+                priceRange: "$$$-$$$$",
+                borough: "manhattan",
+                address: "1000 Third Avenue, New York, NY 10022",
+                phone: "(212) 705-2000",
+                website: "bloomingdales.com",
+                hours: "10am-8:30pm Mon-Sat, 11am-7pm Sun",
+                isOpen: true,
+                lat: 40.7621,
+                lng: -73.9672,
+                description: "Iconic luxury department store on the Upper East Side. High-end fashion, beauty, and home goods. The flagship store is a NYC shopping landmark since 1872.",
+                amenities: ["wifi", "accessible", "personal-shopping", "restaurant"],
+                reviews: [
+                    { name: "Fashionista Fran", rating: 5, date: "1 week ago", comment: "Love the designer collections! Service is excellent. Don't miss the magnolia bakery inside!", avatar: "👠" }
+                ]
+            },
+            {
+                id: 33,
+                name: "B&H Photo Video",
+                category: "shop",
+                type: "Electronics",
+                image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600",
+                gallery: [],
+                rating: 4.6,
+                reviewCount: 9876,
+                priceLevel: 2,
+                priceRange: "$$-$$$",
+                borough: "manhattan",
+                address: "420 9th Avenue, New York, NY 10001",
+                phone: "(212) 444-6615",
+                website: "bhphotovideo.com",
+                hours: "9am-7pm Sun-Thu, 9am-2pm Fri, Closed Sat",
+                isOpen: true,
+                lat: 40.7532,
+                lng: -73.9937,
+                description: "The ultimate camera and electronics superstore. Massive selection, expert staff, and famous conveyor belt system. Closed on Shabbat (Saturday). Paradise for photographers!",
+                amenities: ["accessible", "demo-products", "used-department"],
+                reviews: [
+                    { name: "Photo Pro Phil", rating: 5, date: "3 days ago", comment: "Best camera store in the country! The conveyor system is wild. Staff actually knows their stuff.", avatar: "📸" }
+                ]
+            },
+            {
+                id: 34,
+                name: "Nintendo NY",
+                category: "shop",
+                type: "Gaming Store",
+                image: "https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?w=600",
+                gallery: [],
+                rating: 4.5,
+                reviewCount: 5432,
+                priceLevel: 2,
+                priceRange: "$$",
+                borough: "manhattan",
+                address: "10 Rockefeller Plaza, New York, NY 10020",
+                phone: "(646) 459-0800",
+                website: "nintendonyc.com",
+                hours: "10am-8pm Mon-Sat, 11am-7pm Sun",
+                isOpen: true,
+                lat: 40.7587,
+                lng: -73.9787,
+                description: "The official Nintendo store in Rockefeller Center! Try the latest games, exclusive merchandise, and take photos with life-size character statues. Gaming fan must-visit!",
+                amenities: ["accessible", "demo-games", "events"],
+                reviews: [
+                    { name: "Gamer Greg", rating: 5, date: "1 week ago", comment: "Gaming heaven! Got to play unreleased games. The exclusive merch is awesome. Lines can be long.", avatar: "🎮" }
+                ]
+            },
+
+            // SUPERMARKETS
+            {
+                id: 40,
+                name: "Whole Foods Market - Union Square",
+                category: "supermarket",
+                type: "Organic Supermarket",
+                image: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=600",
+                gallery: [],
+                rating: 4.3,
+                reviewCount: 4567,
+                priceLevel: 3,
+                priceRange: "$$$",
+                borough: "manhattan",
+                address: "4 Union Square South, New York, NY 10003",
+                phone: "(212) 673-5388",
+                website: "wholefoodsmarket.com",
+                hours: "7am-11pm daily",
+                isOpen: true,
+                lat: 40.7358,
+                lng: -73.9903,
+                description: "Massive flagship Whole Foods location. Fresh organic produce, prepared foods bar, bakery, and specialty items. Great for lunch with rooftop seating overlooking Union Square.",
+                amenities: ["wifi", "accessible", "prepared-foods", "delivery"],
+                reviews: [
+                    { name: "Health Nut Hannah", rating: 4, date: "2 days ago", comment: "Best selection of organic products. Hot bar is great for quick lunch. Expensive but quality!", avatar: "🥗" }
+                ]
+            },
+            {
+                id: 41,
+                name: "Trader Joe's - Wine Shop",
+                category: "supermarket",
+                type: "Grocery Store",
+                image: "https://images.unsplash.com/photo-1553531384-411a247ccd73?w=600",
+                gallery: [],
+                rating: 4.5,
+                reviewCount: 6789,
+                priceLevel: 2,
+                priceRange: "$$",
+                borough: "manhattan",
+                address: "138 E 14th Street, New York, NY 10003",
+                phone: "(212) 529-4612",
+                website: "traderjoes.com",
+                hours: "8am-10pm daily",
+                isOpen: true,
+                lat: 40.7330,
+                lng: -73.9877,
+                description: "Beloved grocery chain known for unique products and affordable prices. The separate wine shop next door has great deals on wine. Expect lines but they move fast!",
+                amenities: ["accessible", "samples"],
+                reviews: [
+                    { name: "TJ Superfan", rating: 5, date: "1 week ago", comment: "Best grocery store in NYC! Everything Bagel seasoning on everything. Lines look scary but move fast.", avatar: "🛒" }
+                ]
+            },
+            {
+                id: 42,
+                name: "Eataly NYC Flatiron",
+                category: "supermarket",
+                type: "Italian Market",
+                image: "https://images.unsplash.com/photo-1579113800032-c38bd7635818?w=600",
+                gallery: [],
+                rating: 4.4,
+                reviewCount: 7654,
+                priceLevel: 3,
+                priceRange: "$$$",
+                borough: "manhattan",
+                address: "200 5th Avenue, New York, NY 10010",
+                phone: "(212) 229-2560",
+                website: "eataly.com",
+                hours: "9am-11pm daily",
+                isOpen: true,
+                lat: 40.7422,
+                lng: -73.9896,
+                description: "Massive Italian marketplace with restaurants, food counters, grocery items, and a rooftop restaurant. Fresh pasta, cheese, gelato, and everything Italian. Food lovers paradise!",
+                amenities: ["wifi", "accessible", "restaurants", "rooftop", "cooking-classes"],
+                reviews: [
+                    { name: "Pasta Lover Paul", rating: 5, date: "3 days ago", comment: "Italian food heaven! Get fresh pasta, amazing cheese, and the rooftop restaurant is incredible. Plan to spend hours here.", avatar: "🍝" }
+                ]
+            },
+            {
+                id: 43,
+                name: "Zabar's",
+                category: "supermarket",
+                type: "Gourmet Market",
+                image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600",
+                gallery: [],
+                rating: 4.6,
+                reviewCount: 3456,
+                priceLevel: 2,
+                priceRange: "$$",
+                borough: "manhattan",
+                address: "2245 Broadway, New York, NY 10024",
+                phone: "(212) 787-2000",
+                website: "zabars.com",
+                hours: "8am-7:30pm Mon-Fri, 8am-8pm Sat, 9am-6pm Sun",
+                isOpen: true,
+                lat: 40.7847,
+                lng: -73.9797,
+                description: "Upper West Side institution since 1934. Famous for smoked fish, bagels, coffee, cheese, and Jewish deli items. The upstairs housewares department is a hidden gem.",
+                amenities: ["accessible", "cafe", "prepared-foods"],
+                reviews: [
+                    { name: "UWS Local", rating: 5, date: "1 week ago", comment: "NYC institution! Best lox in the city. The babka is incredible. Been coming here for 40 years.", avatar: "👵" }
+                ]
+            },
+
+            // CYBER CAFES
+            {
+                id: 50,
+                name: "Think Coffee",
+                category: "cafe",
+                type: "Coffee Shop with WiFi",
+                image: "https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=600",
+                gallery: [],
+                rating: 4.3,
+                reviewCount: 2345,
+                priceLevel: 2,
+                priceRange: "$5-$15",
+                borough: "manhattan",
+                address: "248 Mercer Street, New York, NY 10012",
+                phone: "(212) 228-6226",
+                website: "thinkcoffee.com",
+                hours: "7am-9pm daily",
+                isOpen: true,
+                lat: 40.7290,
+                lng: -73.9959,
+                description: "Popular coffee shop near NYU with fast WiFi and plenty of outlets. Fair trade coffee, good food, and laptop-friendly environment. Great for remote work!",
+                amenities: ["wifi", "accessible", "outdoor", "vegan-options"],
+                reviews: [
+                    { name: "Remote Worker Ryan", rating: 4, date: "2 days ago", comment: "Great spot for working remotely. Fast WiFi, good coffee, and they don't kick you out. Can get crowded.", avatar: "💻" }
+                ]
+            },
+            {
+                id: 51,
+                name: "Coffeed",
+                category: "cafe",
+                type: "Coffee & Coworking",
+                image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600",
+                gallery: [],
+                rating: 4.4,
+                reviewCount: 1234,
+                priceLevel: 2,
+                priceRange: "$5-$12",
+                borough: "queens",
+                address: "37-18 Northern Blvd, Long Island City, NY 11101",
+                phone: "(718) 472-1200",
+                website: "coffeed.com",
+                hours: "7am-7pm daily",
+                isOpen: true,
+                lat: 40.7523,
+                lng: -73.9321,
+                description: "Spacious coffee shop in Long Island City with fast internet, plenty of seating, and a work-friendly atmosphere. Great coffee and they support fair trade.",
+                amenities: ["wifi", "accessible", "outdoor", "power-outlets"],
+                reviews: [
+                    { name: "Freelancer Fred", rating: 5, date: "1 week ago", comment: "Best work cafe in LIC! Tons of space, fast WiFi, great coffee. My go-to spot for productive days.", avatar: "👨‍💻" }
+                ]
+            },
+
+            // GARDENS & PARKS
+            {
+                id: 60,
+                name: "Central Park",
+                category: "garden",
+                type: "Urban Park",
+                image: "https://images.unsplash.com/photo-1568515387631-8b650bbcdb90?w=600",
+                gallery: [
+                    "https://images.unsplash.com/photo-1534430480872-3498386e7856?w=300",
+                    "https://images.unsplash.com/photo-1581373449483-37449f962b6c?w=300"
+                ],
+                rating: 4.9,
+                reviewCount: 87654,
+                priceLevel: 1,
+                priceRange: "Free",
+                borough: "manhattan",
+                address: "Central Park, New York, NY 10022",
+                phone: "(212) 310-6600",
+                website: "centralparknyc.org",
+                hours: "6am-1am daily",
+                isOpen: true,
+                lat: 40.7829,
+                lng: -73.9654,
+                description: "843 acres of urban paradise in the heart of Manhattan. Lakes, gardens, playgrounds, zoo, ice skating, horse carriages, and endless walking paths. The most visited urban park in the US!",
+                amenities: ["accessible", "petfriendly", "bike-rentals", "restaurants", "restrooms"],
+                reviews: [
+                    { name: "Nature Lover Nancy", rating: 5, date: "1 day ago", comment: "The most magical place in NYC. Every season is beautiful. Don't miss Bethesda Fountain and Bow Bridge!", avatar: "🌸" },
+                    { name: "Runner Rick", rating: 5, date: "1 week ago", comment: "Best running loops in the city. The reservoir track has amazing skyline views. Perfect escape from city chaos.", avatar: "🏃" }
+                ]
+            },
+            {
+                id: 61,
+                name: "Brooklyn Botanic Garden",
+                category: "garden",
+                type: "Botanical Garden",
+                image: "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=600",
+                gallery: [],
+                rating: 4.8,
+                reviewCount: 5678,
+                priceLevel: 2,
+                priceRange: "$18 admission",
+                borough: "brooklyn",
+                address: "990 Washington Avenue, Brooklyn, NY 11225",
+                phone: "(718) 623-7200",
+                website: "bbg.org",
+                hours: "10am-6pm Tue-Sun, Closed Mon",
+                isOpen: true,
+                lat: 40.6694,
+                lng: -73.9624,
+                description: "52-acre garden featuring Japanese Garden, Cherry Esplanade, and incredible plant collections. Spring cherry blossom festival is world-famous. A Brooklyn treasure!",
+                amenities: ["accessible", "cafe", "gift-shop", "guided-tours"],
+                reviews: [
+                    { name: "Botanical Beth", rating: 5, date: "3 days ago", comment: "The Japanese Garden is so peaceful. Visit in spring for the cherry blossoms - absolutely stunning!", avatar: "🌺" }
+                ]
+            },
+            {
+                id: 62,
+                name: "The High Line",
+                category: "garden",
+                type: "Elevated Park",
+                image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600",
+                gallery: [],
+                rating: 4.7,
+                reviewCount: 34567,
+                priceLevel: 1,
+                priceRange: "Free",
+                borough: "manhattan",
+                address: "Gansevoort St to W 34th St, New York, NY 10011",
+                phone: "(212) 500-6035",
+                website: "thehighline.org",
+                hours: "7am-10pm daily",
+                isOpen: true,
+                lat: 40.7479,
+                lng: -74.0048,
+                description: "Elevated linear park on historic freight rail lines. 1.45 miles of gardens, art installations, and city views. One of NYC's most innovative public spaces. Enter at multiple points.",
+                amenities: ["accessible", "food-vendors", "art-installations", "restrooms"],
+                reviews: [
+                    { name: "Urban Explorer Uma", rating: 5, date: "2 days ago", comment: "Such a unique park! Great for a stroll and people watching. The gardens are beautiful and art is interesting.", avatar: "🎨" }
+                ]
+            },
+            {
+                id: 63,
+                name: "New York Botanical Garden",
+                category: "garden",
+                type: "Botanical Garden",
+                image: "https://images.unsplash.com/photo-1517697471339-4aa32003c11a?w=600",
+                gallery: [],
+                rating: 4.7,
+                reviewCount: 4321,
+                priceLevel: 2,
+                priceRange: "$30 admission",
+                borough: "bronx",
+                address: "2900 Southern Blvd, Bronx, NY 10458",
+                phone: "(718) 817-8700",
+                website: "nybg.org",
+                hours: "10am-6pm Tue-Sun, Closed Mon",
+                isOpen: true,
+                lat: 40.8623,
+                lng: -73.8775,
+                description: "250 acres of stunning gardens, a 50-acre old-growth forest, and the iconic Enid A. Haupt Conservatory. World-class botanical research and exhibitions. A National Historic Landmark.",
+                amenities: ["accessible", "cafe", "gift-shop", "guided-tours", "tram"],
+                reviews: [
+                    { name: "Garden Guru Gary", rating: 5, date: "1 week ago", comment: "The conservatory is breathtaking! Especially the orchid show. Take the tram to save your legs. Pack a lunch!", avatar: "🌿" }
+                ]
+            },
+            {
+                id: 64,
+                name: "Prospect Park",
+                category: "garden",
+                type: "Urban Park",
+                image: "https://images.unsplash.com/photo-1568667256549-094345857637?w=600",
+                gallery: [],
+                rating: 4.8,
+                reviewCount: 12345,
+                priceLevel: 1,
+                priceRange: "Free",
+                borough: "brooklyn",
+                address: "Prospect Park, Brooklyn, NY 11215",
+                phone: "(718) 965-8951",
+                website: "prospectpark.org",
+                hours: "5am-1am daily",
+                isOpen: true,
+                lat: 40.6602,
+                lng: -73.9690,
+                description: "Brooklyn's 526-acre flagship park designed by Olmsted & Vaux (same as Central Park). Features lake, zoo, bandshell, and the only forest in Brooklyn. Less crowded than Central Park!",
+                amenities: ["accessible", "petfriendly", "bike-rentals", "zoo", "ice-skating"],
+                reviews: [
+                    { name: "Brooklyn Bob", rating: 5, date: "3 days ago", comment: "Prefer this to Central Park honestly! Less tourists, beautiful lake, and the farmers market on Saturdays is great.", avatar: "🧔" }
+                ]
+            },
+
+            // POPULAR ATTRACTIONS
+            {
+                id: 70,
+                name: "Statue of Liberty",
+                category: "attraction",
+                type: "Monument",
+                image: "https://images.unsplash.com/photo-1605130284535-11dd9eedc58a?w=600",
+                gallery: [
+                    "https://images.unsplash.com/photo-1503174971373-b1f69850bded?w=300"
+                ],
+                rating: 4.8,
+                reviewCount: 98765,
+                priceLevel: 2,
+                priceRange: "$24 (ferry + pedestal)",
+                borough: "staten",
+                address: "Liberty Island, New York, NY 10004",
+                phone: "(212) 363-3200",
+                website: "nps.gov/stli",
+                hours: "9am-5pm daily",
+                isOpen: true,
+                lat: 40.6892,
+                lng: -74.0445,
+                description: "The iconic symbol of freedom! Gift from France in 1886, Lady Liberty stands 305 feet tall. Book crown tickets months in advance. Ferries depart from Battery Park.",
+                amenities: ["accessible", "audio-tour", "museum", "gift-shop"],
+                reviews: [
+                    { name: "American Dream Andy", rating: 5, date: "1 week ago", comment: "Every American should visit! Book the crown access for an unforgettable experience. Arrive early!", avatar: "🗽" }
+                ]
+            },
+            {
+                id: 71,
+                name: "Empire State Building",
+                category: "attraction",
+                type: "Observation Deck",
+                image: "https://images.unsplash.com/photo-1555109307-f7d9da25c244?w=600",
+                gallery: [],
+                rating: 4.6,
+                reviewCount: 67890,
+                priceLevel: 3,
+                priceRange: "$44 (86th floor)",
+                borough: "manhattan",
+                address: "350 5th Avenue, New York, NY 10118",
+                phone: "(212) 736-3100",
+                website: "esbnyc.com",
+                hours: "10am-11pm daily",
+                isOpen: true,
+                lat: 40.7484,
+                lng: -73.9857,
+                description: "The most famous skyscraper in the world! 86th and 102nd floor observation decks offer stunning 360° views. Go at sunset for magical experience. Skip the line with express pass.",
+                amenities: ["accessible", "audio-tour", "gift-shop", "express-pass"],
+                reviews: [
+                    { name: "View Seeker Vicky", rating: 5, date: "3 days ago", comment: "Views are incredible at sunset! Express pass worth it to skip 2 hour line. Art deco lobby is stunning.", avatar: "🌆" }
+                ]
+            },
+            {
+                id: 72,
+                name: "Times Square",
+                category: "attraction",
+                type: "Entertainment District",
+                image: "https://images.unsplash.com/photo-1534430480872-3498386e7856?w=600",
+                gallery: [],
+                rating: 4.2,
+                reviewCount: 123456,
+                priceLevel: 1,
+                priceRange: "Free to visit",
+                borough: "manhattan",
+                address: "Times Square, Manhattan, NY 10036",
+                phone: "(212) 768-1560",
+                website: "timessquarenyc.org",
+                hours: "24/7",
+                isOpen: true,
+                lat: 40.7580,
+                lng: -73.9855,
+                description: "The 'Crossroads of the World!' Giant LED billboards, Broadway theaters, street performers, and endless energy. Touristy but must-see at least once, especially at night.",
+                amenities: ["accessible", "restaurants", "shopping", "entertainment"],
+                reviews: [
+                    { name: "First Timer Frank", rating: 4, date: "2 days ago", comment: "Overwhelming but amazing! So many lights and people. Go at night for the full effect. Avoid the costumed characters.", avatar: "😮" }
+                ]
+            },
+            {
+                id: 73,
+                name: "9/11 Memorial & Museum",
+                category: "attraction",
+                type: "Memorial",
+                image: "https://images.unsplash.com/photo-1534920095259-8dd5c17b8b86?w=600",
+                gallery: [],
+                rating: 4.9,
+                reviewCount: 45678,
+                priceLevel: 2,
+                priceRange: "$26 (museum)",
+                borough: "manhattan",
+                address: "180 Greenwich Street, New York, NY 10007",
+                phone: "(212) 312-8800",
+                website: "911memorial.org",
+                hours: "9am-8pm daily",
+                isOpen: true,
+                lat: 40.7115,
+                lng: -74.0134,
+                description: "Powerful tribute to the victims of 9/11. The reflecting pools are on the footprints of the Twin Towers. Museum tells the story with artifacts and testimonies. Deeply moving experience.",
+                amenities: ["accessible", "audio-tour", "cafe", "gift-shop"],
+                reviews: [
+                    { name: "Remembering Rita", rating: 5, date: "1 week ago", comment: "Incredibly moving and respectful tribute. Allow 3+ hours for museum. Emotional but important to visit.", avatar: "🙏" }
+                ]
+            },
+            {
+                id: 74,
+                name: "Metropolitan Museum of Art",
+                category: "attraction",
+                type: "Museum",
+                image: "https://images.unsplash.com/photo-1575936123452-b67c3203c357?w=600",
+                gallery: [],
+                rating: 4.8,
+                reviewCount: 56789,
+                priceLevel: 2,
+                priceRange: "$30 (suggested donation for NY residents)",
+                borough: "manhattan",
+                address: "1000 5th Avenue, New York, NY 10028",
+                phone: "(212) 535-7710",
+                website: "metmuseum.org",
+                hours: "10am-5pm Sun-Tue,Thu, 10am-9pm Fri-Sat, Closed Wed",
+                isOpen: true,
+                lat: 40.7794,
+                lng: -73.9632,
+                description: "One of the world's greatest art museums with 2 million works spanning 5,000 years. Egyptian Temple of Dendur, European paintings, American Wing, and so much more. Plan multiple visits!",
+                amenities: ["accessible", "audio-tour", "cafe", "rooftop-bar", "gift-shop"],
+                reviews: [
+                    { name: "Art Lover Alice", rating: 5, date: "4 days ago", comment: "Could spend a week here! The Egyptian section is incredible. Rooftop bar has amazing Central Park views.", avatar: "🎨" }
+                ]
+            },
+            {
+                id: 75,
+                name: "One World Observatory",
+                category: "attraction",
+                type: "Observation Deck",
+                image: "https://images.unsplash.com/photo-1534920095259-8dd5c17b8b86?w=600",
+                gallery: [],
+                rating: 4.7,
+                reviewCount: 23456,
+                priceLevel: 3,
+                priceRange: "$43",
+                borough: "manhattan",
+                address: "285 Fulton Street, New York, NY 10007",
+                phone: "(844) 696-1776",
+                website: "oneworldobservatory.com",
+                hours: "10am-8pm daily",
+                isOpen: true,
+                lat: 40.7127,
+                lng: -74.0134,
+                description: "Views from the tallest building in the Western Hemisphere! 100th, 101st, 102nd floors offer 360° views. The Sky Pod elevator ride is an experience itself. Go for sunset!",
+                amenities: ["accessible", "restaurant", "bar", "gift-shop"],
+                reviews: [
+                    { name: "Heights Hero Harry", rating: 5, date: "2 weeks ago", comment: "Even better views than Empire State! The elevator show is cool. Less crowded and more modern. Sunset is magical.", avatar: "🏙️" }
+                ]
+            },
+            {
+                id: 76,
+                name: "Brooklyn Bridge",
+                category: "attraction",
+                type: "Landmark",
+                image: "https://images.unsplash.com/photo-1496588152823-86ff7695e68f?w=600",
+                gallery: [],
+                rating: 4.7,
+                reviewCount: 78901,
+                priceLevel: 1,
+                priceRange: "Free",
+                borough: "manhattan",
+                address: "Brooklyn Bridge, New York, NY 10038",
+                phone: "",
+                website: "nyc.gov",
+                hours: "24/7",
+                isOpen: true,
+                lat: 40.7061,
+                lng: -73.9969,
+                description: "Iconic 1883 suspension bridge connecting Manhattan and Brooklyn. Walk or bike across for stunning skyline views. 1.1 mile crossing takes about 30 minutes. Go early to avoid crowds!",
+                amenities: ["accessible", "bike-path", "pedestrian-path"],
+                reviews: [
+                    { name: "Walker Wendy", rating: 5, date: "1 day ago", comment: "Best free activity in NYC! Start from Brooklyn side for better views. Sunrise is magical and less crowded.", avatar: "🚶‍♀️" }
+                ]
+            }
+        ];
+
+        // Map variables
+        let mainMap;
+        let markers = [];
+        let modalMap;
+        let currentPlace = null;
+
+        // Initialize main map
+        function initMainMap() {
+            mainMap = L.map('mainMap').setView([40.7580, -73.9855], 12);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(mainMap);
+
+            // Add all markers
+            addMarkersToMap('all');
+            
+            // Update places list
+            updateMapPlacesList();
+        }
+
+        // Get marker color based on category
+        function getMarkerColor(category) {
+            const colors = {
+                'hotel': '#3b82f6',
+                'restaurant': '#ef4444',
+                'shop': '#8b5cf6',
+                'mall': '#f59e0b',
+                'supermarket': '#10b981',
+                'cafe': '#6366f1',
+                'garden': '#22c55e',
+                'attraction': '#ec4899'
+            };
+            return colors[category] || '#6b7280';
+        }
+
+        // Get marker icon based on category
+        function getMarkerIcon(category) {
+            const icons = {
+                'hotel': '🏨',
+                'restaurant': '🍽️',
+                'shop': '🛍️',
+                'mall': '🏬',
+                'supermarket': '🛒',
+                'cafe': '☕',
+                'garden': '🌳',
+                'attraction': '📸'
+            };
+            return icons[category] || '📍';
+        }
+
+        // Create custom marker
+        function createCustomIcon(category) {
+            const color = getMarkerColor(category);
+            const icon = getMarkerIcon(category);
+            
+            return L.divIcon({
+                className: 'custom-div-icon',
+                html: `<div class="custom-marker" style="background: ${color};">${icon}</div>`,
+                iconSize: [30, 30],
+                iconAnchor: [15, 15],
+                popupAnchor: [0, -15]
+            });
+        }
+
+        // Add markers to map
+        function addMarkersToMap(filter) {
+            // Clear existing markers
+            markers.forEach(marker => mainMap.removeLayer(marker));
+            markers = [];
+
+            // Filter places
+            let places = placesData;
+            if (filter !== 'all') {
+                places = placesData.filter(p => p.category === filter);
+            }
+
+            // Add markers
+            places.forEach(place => {
+                if (place.lat && place.lng) {
+                    const marker = L.marker([place.lat, place.lng], {
+                        icon: createCustomIcon(place.category)
+                    }).addTo(mainMap);
+
+                    // Create popup content
+                    const popupContent = `
+                        <div style="min-width: 200px;">
+                            <img src="${place.image}" alt="${place.name}" style="width: 100%; height: 100px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;">
+                            <h3 style="font-weight: bold; margin: 0 0 4px 0;">${place.name}</h3>
+                            <p style="color: #666; font-size: 12px; margin: 0 0 4px 0;">${place.type}</p>
+                            <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 8px;">
+                                <span style="color: #fbbf24;">★</span>
+                                <span style="font-weight: bold;">${place.rating}</span>
+                                <span style="color: #888; font-size: 12px;">(${place.reviewCount.toLocaleString()})</span>
+                            </div>
+                            <p style="font-size: 11px; color: #666; margin: 0 0 8px 0;">📍 ${place.address.split(',')[0]}</p>
+                            <button onclick="openModalFromMap(${place.id})" style="width: 100%; background: #8b5cf6; color: white; border: none; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 500;">View Details</button>
+                        </div>
+                    `;
+
+                    marker.bindPopup(popupContent);
+                    markers.push(marker);
+                }
+            });
+        }
+
+        // Open modal from map popup
+        function openModalFromMap(placeId) {
+            const place = placesData.find(p => p.id === placeId);
+            if (place) {
+                openModal(place);
+            }
+        }
+
+        // Update places list below map
+        function updateMapPlacesList() {
+            const container = document.getElementById('mapPlacesList');
+            const topPlaces = placesData.sort((a, b) => b.rating - a.rating).slice(0, 8);
+            
+            container.innerHTML = topPlaces.map(place => `
+                <div class="bg-white rounded-xl p-4 shadow-lg cursor-pointer hover:shadow-xl transition" onclick='openModal(${JSON.stringify(place).replace(/'/g, "\\'")})'> 
+                    <div class="flex items-center gap-3">
+                        <img src="${place.image}" alt="${place.name}" class="w-16 h-16 rounded-lg object-cover">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-sm truncate">${place.name}</h4>
+                            <p class="text-xs text-gray-500">${place.type}</p>
+                            <div class="flex items-center gap-1 mt-1">
+                                <span class="text-yellow-500 text-xs">★</span>
+                                <span class="text-xs font-medium">${place.rating}</span>
+                                <span class="text-gray-400 text-xs">(${place.reviewCount.toLocaleString()})</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Map filter buttons
+        document.getElementById('mapFilters').addEventListener('click', (e) => {
+            if (e.target.classList.contains('map-filter-btn')) {
+                // Update active state
+                document.querySelectorAll('.map-filter-btn').forEach(btn => {
+                    btn.classList.remove('active', 'bg-gray-800', 'text-white');
+                });
+                e.target.classList.add('active', 'bg-gray-800', 'text-white');
+                
+                // Filter markers
+                const filter = e.target.dataset.filter;
+                addMarkersToMap(filter);
+            }
+        });
+
+        // DOM Elements
+        const placesGrid = document.getElementById('placesGrid');
+        const searchInput = document.getElementById('searchInput');
+        const categoryTabs = document.getElementById('categoryTabs');
+        const boroughFilter = document.getElementById('boroughFilter');
+        const priceFilter = document.getElementById('priceFilter');
+        const ratingFilter = document.getElementById('ratingFilter');
+        const sortFilter = document.getElementById('sortFilter');
+        const openNowFilter = document.getElementById('openNowFilter');
+        const resetFilters = document.getElementById('resetFilters');
+        const resultsCount = document.getElementById('resultsCount');
+        const detailModal = document.getElementById('detailModal');
+
+        let currentCategory = 'all';
+        let activeQuickFilters = [];
+
+        // Render places
+        function renderPlaces(places) {
+            placesGrid.innerHTML = '';
+            resultsCount.textContent = places.length;
+
+            places.forEach(place => {
+                const priceSymbol = '$'.repeat(place.priceLevel);
+                const stars = '★'.repeat(Math.floor(place.rating)) + (place.rating % 1 >= 0.5 ? '½' : '');
+                
+                const card = document.createElement('div');
+                card.className = 'place-card bg-white rounded-2xl overflow-hidden shadow-lg transition duration-300 cursor-pointer';
+                card.onclick = () => openModal(place);
+                
+                card.innerHTML = `
+                    <div class="relative">
+                        <img src="${place.image}" alt="${place.name}" class="w-full h-48 object-cover">
+                        <span class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-xs px-3 py-1 rounded-full font-medium">${place.type}</span>
+                        <span class="absolute top-3 right-3 ${place.isOpen ? 'bg-green-500' : 'bg-red-500'} text-white text-xs px-3 py-1 rounded-full">${place.isOpen ? 'Open' : 'Closed'}</span>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-gray-800 line-clamp-1">${place.name}</h3>
+                            <span class="text-green-600 font-semibold text-sm">${priceSymbol}</span>
+                        </div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="star-rating">${stars}</span>
+                            <span class="font-semibold">${place.rating}</span>
+                            <span class="text-gray-400 text-sm">(${place.reviewCount.toLocaleString()} reviews)</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-3 flex items-center gap-1">📍 ${place.borough.charAt(0).toUpperCase() + place.borough.slice(1)}</p>
+                        <p class="text-gray-600 text-sm line-clamp-2">${place.description}</p>
+                        <div class="flex flex-wrap gap-1 mt-3">
+                            ${place.amenities.slice(0, 3).map(a => `<span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">${getAmenityIcon(a)}</span>`).join('')}
+                            ${place.amenities.length > 3 ? `<span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">+${place.amenities.length - 3}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+                placesGrid.appendChild(card);
+            });
+        }
+
+        // Get amenity icon
+        function getAmenityIcon(amenity) {
+            const icons = {
+                'wifi': '📶 WiFi',
+                'parking': '🅿️ Parking',
+                'accessible': '♿ Accessible',
+                'petfriendly': '🐕 Pets OK',
+                'outdoor': '🌿 Outdoor',
+                'delivery': '🚚 Delivery',
+                'spa': '💆 Spa',
+                'gym': '🏋️ Gym',
+                'restaurant': '🍽️ Restaurant',
+                'bar': '🍸 Bar',
+                'pool': '🏊 Pool',
+                'rooftop': '🌆 Rooftop'
+            };
+            return icons[amenity] || amenity;
+        }
+
+        // Filter and sort places
+        function filterPlaces() {
+            let filtered = [...placesData];
+
+            // Category filter
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(p => p.category === currentCategory);
+            }
+
+            // Search filter
+            const search = searchInput.value.toLowerCase();
+            if (search) {
+                filtered = filtered.filter(p => 
+                    p.name.toLowerCase().includes(search) ||
+                    p.type.toLowerCase().includes(search) ||
+                    p.description.toLowerCase().includes(search)
+                );
+            }
+
+            // Borough filter
+            if (boroughFilter.value !== 'all') {
+                filtered = filtered.filter(p => p.borough === boroughFilter.value);
+            }
+
+            // Price filter
+            if (priceFilter.value !== 'all') {
+                filtered = filtered.filter(p => p.priceLevel === parseInt(priceFilter.value));
+            }
+
+            // Rating filter
+            if (ratingFilter.value !== 'all') {
+                filtered = filtered.filter(p => p.rating >= parseFloat(ratingFilter.value));
+            }
+
+            // Open now filter
+            if (openNowFilter.checked) {
+                filtered = filtered.filter(p => p.isOpen);
+            }
+
+            // Quick filters
+            if (activeQuickFilters.length > 0) {
+                filtered = filtered.filter(p => 
+                    activeQuickFilters.every(f => p.amenities.includes(f))
+                );
+            }
+
+            // Sort
+            switch (sortFilter.value) {
+                case 'rating':
+                    filtered.sort((a, b) => b.rating - a.rating);
+                    break;
+                case 'reviews':
+                    filtered.sort((a, b) => b.reviewCount - a.reviewCount);
+                    break;
+                case 'price-low':
+                    filtered.sort((a, b) => a.priceLevel - b.priceLevel);
+                    break;
+                case 'price-high':
+                    filtered.sort((a, b) => b.priceLevel - a.priceLevel);
+                    break;
+                case 'name':
+                    filtered.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+            }
+
+            renderPlaces(filtered);
+        }
+
+        // Open modal
+        function openModal(place) {
+            currentPlace = place;
+            const stars = '★'.repeat(Math.floor(place.rating)) + (place.rating % 1 >= 0.5 ? '½' : '');
+            
+            document.getElementById('modalImage').src = place.image;
+            document.getElementById('modalTitle').textContent = place.name;
+            document.getElementById('modalCategory').textContent = place.type;
+            document.getElementById('modalRating').textContent = place.rating;
+            document.getElementById('modalStars').textContent = stars;
+            document.getElementById('modalReviewCount').textContent = `(${place.reviewCount.toLocaleString()} reviews)`;
+            document.getElementById('modalPrice').textContent = place.priceRange;
+            document.getElementById('modalAddress').textContent = place.address;
+            document.getElementById('modalPhone').textContent = place.phone || 'Not available';
+            document.getElementById('modalWebsite').textContent = place.website || 'Not available';
+            document.getElementById('modalWebsite').href = place.website ? `https://${place.website}` : '#';
+            document.getElementById('modalHours').textContent = place.hours;
+            document.getElementById('modalDescription').textContent = place.description;
+
+            // Google Maps directions link
+            const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
+            document.getElementById('modalDirections').href = directionsUrl;
+
+            // Open status
+            const openStatus = document.getElementById('modalOpenStatus');
+            openStatus.textContent = place.isOpen ? '🟢 Open Now' : '🔴 Closed';
+            openStatus.className = `px-3 py-1 rounded-full text-sm font-medium ${place.isOpen ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`;
+
+            // Amenities
+            document.getElementById('modalAmenities').innerHTML = place.amenities.map(a => 
+                `<span class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm">${getAmenityIcon(a)}</span>`
+            ).join('');
+
+            // Gallery
+            document.getElementById('modalGallery').innerHTML = place.gallery.map(img => 
+                `<img src="${img}" alt="Gallery" class="w-full h-20 object-cover rounded-lg cursor-pointer hover:opacity-80 transition">`
+            ).join('');
+
+            // Menu (for restaurants)
+            const menuSection = document.getElementById('menuSection');
+            if (place.menu) {
+                menuSection.classList.remove('hidden');
+                document.getElementById('modalMenu').innerHTML = place.menu.map(item => `
+                    <div class="bg-gray-50 p-3 rounded-xl flex justify-between items-start">
+                        <div>
+                            <h5 class="font-semibold">${item.name}</h5>
+                            <p class="text-gray-500 text-sm">${item.desc}</p>
+                        </div>
+                        <span class="font-bold text-green-600">${item.price}</span>
+                    </div>
+                `).join('');
+            } else {
+                menuSection.classList.add('hidden');
+            }
+
+            // Rooms (for hotels)
+            const roomsSection = document.getElementById('roomsSection');
+            if (place.rooms) {
+                roomsSection.classList.remove('hidden');
+                document.getElementById('modalRooms').innerHTML = place.rooms.map(room => `
+                    <div class="bg-gray-50 p-3 rounded-xl">
+                        <h5 class="font-semibold">${room.name}</h5>
+                        <p class="text-gray-500 text-sm">${room.size}</p>
+                        <p class="font-bold text-green-600 mt-1">${room.price}</p>
+                    </div>
+                `).join('');
+            } else {
+                roomsSection.classList.add('hidden');
+            }
+
+            // Reviews
+            document.getElementById('modalReviews').innerHTML = place.reviews.map(review => `
+                <div class="bg-gray-50 p-4 rounded-xl">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="text-3xl">${review.avatar}</span>
+                        <div>
+                            <h5 class="font-semibold">${review.name}</h5>
+                            <div class="flex items-center gap-2">
+                                <span class="star-rating text-sm">${'★'.repeat(review.rating)}</span>
+                                <span class="text-gray-400 text-sm">${review.date}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-700">${review.comment}</p>
+                </div>
+            `).join('');
+
+            detailModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            // Initialize modal map after modal is visible
+            setTimeout(() => {
+                initModalMap(place);
+            }, 100);
+        }
+
+        // Initialize modal map
+        function initModalMap(place) {
+            const mapContainer = document.getElementById('modalMap');
+            
+            // Remove existing map if any
+            if (modalMap) {
+                modalMap.remove();
+            }
+
+            if (place.lat && place.lng) {
+                modalMap = L.map('modalMap').setView([place.lat, place.lng], 15);
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap'
+                }).addTo(modalMap);
+
+                // Add marker
+                const marker = L.marker([place.lat, place.lng], {
+                    icon: createCustomIcon(place.category)
+                }).addTo(modalMap);
+
+                marker.bindPopup(`<strong>${place.name}</strong><br>${place.address}`).openPopup();
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            detailModal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            document.getElementById('reviewForm').classList.add('hidden');
+            
+            // Clean up modal map
+            if (modalMap) {
+                modalMap.remove();
+                modalMap = null;
+            }
+        }
+
+        // Show review form
+        function showReviewForm() {
+            document.getElementById('reviewForm').classList.toggle('hidden');
+        }
+
+        // Event listeners
+        searchInput.addEventListener('input', filterPlaces);
+        boroughFilter.addEventListener('change', filterPlaces);
+        priceFilter.addEventListener('change', filterPlaces);
+        ratingFilter.addEventListener('change', filterPlaces);
+        sortFilter.addEventListener('change', filterPlaces);
+        openNowFilter.addEventListener('change', filterPlaces);
+
+        // Category tabs
+        categoryTabs.addEventListener('click', (e) => {
+            if (e.target.classList.contains('category-tab')) {
+                categoryTabs.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                e.target.classList.add('active');
+                currentCategory = e.target.dataset.category;
+                filterPlaces();
+            }
+        });
+
+        // Quick filters
+        document.querySelectorAll('.quick-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filter = btn.dataset.filter;
+                btn.classList.toggle('ring-2');
+                btn.classList.toggle('ring-offset-2');
+                
+                if (activeQuickFilters.includes(filter)) {
+                    activeQuickFilters = activeQuickFilters.filter(f => f !== filter);
+                } else {
+                    activeQuickFilters.push(filter);
+                }
+                filterPlaces();
+            });
+        });
+
+        // Reset filters
+        resetFilters.addEventListener('click', () => {
+            searchInput.value = '';
+            boroughFilter.value = 'all';
+            priceFilter.value = 'all';
+            ratingFilter.value = 'all';
+            sortFilter.value = 'rating';
+            openNowFilter.checked = false;
+            currentCategory = 'all';
+            activeQuickFilters = [];
+            
+            categoryTabs.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+            categoryTabs.querySelector('[data-category="all"]').classList.add('active');
+            
+            document.querySelectorAll('.quick-filter').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-offset-2');
+            });
+            
+            filterPlaces();
+        });
+
+        // Mobile menu
+        document.getElementById('menuBtn').addEventListener('click', () => {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        });
+
+        // Rating stars in review form
+        document.getElementById('ratingStars').addEventListener('click', (e) => {
+            if (e.target.dataset.rating) {
+                const rating = parseInt(e.target.dataset.rating);
+                document.querySelectorAll('#ratingStars button').forEach((star, i) => {
+                    star.classList.toggle('text-yellow-400', i < rating);
+                    star.classList.toggle('text-gray-300', i >= rating);
+                });
+            }
+        });
+
+        // Render featured sections
+        function renderFeaturedSections() {
+            // Hotels
+            const hotels = placesData.filter(p => p.category === 'hotel').slice(0, 6);
+            document.getElementById('hotelsGrid').innerHTML = hotels.map(h => createFeaturedCard(h)).join('');
+
+            // Restaurants
+            const restaurants = placesData.filter(p => p.category === 'restaurant').slice(0, 6);
+            document.getElementById('restaurantsGrid').innerHTML = restaurants.map(r => createFeaturedCard(r)).join('');
+
+            // Shopping
+            const shopping = placesData.filter(p => ['mall', 'shop', 'supermarket'].includes(p.category)).slice(0, 8);
+            document.getElementById('shoppingGrid').innerHTML = shopping.map(s => createCompactCard(s)).join('');
+
+            // Attractions
+            const attractions = placesData.filter(p => p.category === 'attraction').slice(0, 6);
+            document.getElementById('attractionsGrid').innerHTML = attractions.map(a => createAttractionCard(a)).join('');
+
+            // Gardens
+            const gardens = placesData.filter(p => p.category === 'garden').slice(0, 6);
+            document.getElementById('gardensGrid').innerHTML = gardens.map(g => createFeaturedCard(g)).join('');
+        }
+
+        function createFeaturedCard(place) {
+            const stars = '★'.repeat(Math.floor(place.rating));
+            return `
+                <div class="place-card bg-white rounded-2xl overflow-hidden shadow-lg transition duration-300 cursor-pointer" onclick='openModal(${JSON.stringify(place).replace(/'/g, "\\'")})'>
+                    <div class="relative">
+                        <img src="${place.image}" alt="${place.name}" class="w-full h-48 object-cover">
+                        <span class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm text-xs px-3 py-1 rounded-full font-medium">${place.priceRange}</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg mb-2">${place.name}</h3>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="star-rating">${stars}</span>
+                            <span class="font-semibold">${place.rating}</span>
+                            <span class="text-gray-400 text-sm">(${place.reviewCount.toLocaleString()})</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-2">📍 ${place.address.split(',')[0]}</p>
+                        <p class="text-gray-600 text-sm line-clamp-2">${place.description}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createCompactCard(place) {
+            return `
+                <div class="place-card bg-white rounded-xl overflow-hidden shadow-lg transition duration-300 cursor-pointer" onclick='openModal(${JSON.stringify(place).replace(/'/g, "\\'")})'>
+                    <img src="${place.image}" alt="${place.name}" class="w-full h-32 object-cover">
+                    <div class="p-4">
+                        <h3 class="font-bold text-sm mb-1 line-clamp-1">${place.name}</h3>
+                        <div class="flex items-center gap-1">
+                            <span class="star-rating text-sm">★</span>
+                            <span class="text-sm">${place.rating}</span>
+                            <span class="text-gray-400 text-xs">(${place.reviewCount.toLocaleString()})</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createAttractionCard(place) {
+            const stars = '★'.repeat(Math.floor(place.rating));
+            return `
+                <div class="place-card bg-white/10 backdrop-blur-sm rounded-2xl overflow-hidden transition duration-300 cursor-pointer hover:bg-white/20" onclick='openModal(${JSON.stringify(place).replace(/'/g, "\\'")})'>
+                    <img src="${place.image}" alt="${place.name}" class="w-full h-48 object-cover">
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg mb-2 text-white">${place.name}</h3>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="star-rating">${stars}</span>
+                            <span class="text-white">${place.rating}</span>
+                            <span class="text-purple-200 text-sm">(${place.reviewCount.toLocaleString()})</span>
+                        </div>
+                        <p class="text-purple-200 text-sm line-clamp-2">${place.description}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            filterPlaces();
+            renderFeaturedSections();
+            initMainMap();
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
